@@ -14,4 +14,11 @@ public class ApiExceptionHandler {
     problem.setTitle("Pedido no encontrado");
     return problem;
   }
+
+  @ExceptionHandler(IllegalArgumentException.class)
+  public ProblemDetail parametroInvalido(IllegalArgumentException e) {
+    ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
+    problem.setTitle("Parámetro inválido");
+    return problem;
+  }
 }

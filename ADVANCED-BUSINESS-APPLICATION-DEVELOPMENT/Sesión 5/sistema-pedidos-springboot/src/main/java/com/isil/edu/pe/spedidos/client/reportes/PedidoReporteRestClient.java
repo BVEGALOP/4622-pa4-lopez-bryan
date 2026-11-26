@@ -1,6 +1,8 @@
 package com.isil.edu.pe.spedidos.client.reportes;
 
+import com.isil.edu.pe.spedidos.client.reportes.dto.EstadisticasRevisionesResponse;
 import com.isil.edu.pe.spedidos.client.reportes.dto.PedidoReporteResponse;
+import com.isil.edu.pe.spedidos.client.reportes.dto.PedidoRevisionResponse;
 import com.isil.edu.pe.spedidos.client.reportes.dto.ProductoVendidoResponse;
 import com.isil.edu.pe.spedidos.client.reportes.dto.ResumenPedidosResponse;
 import java.util.List;
@@ -69,6 +71,45 @@ public class PedidoReporteRestClient implements PedidoReporteClient {
           .retrieve()
           .body(new ParameterizedTypeReference<List<ProductoVendidoResponse>>() { });
       return response == null ? List.of() : response;
+    } catch (RestClientResponseException | ResourceAccessException e) {
+      throw noDisponible(e);
+    }
+  }
+
+  @Override
+  public List<PedidoRevisionResponse> listarRevisiones(String estado) {
+    try {
+      boolean hasEstado = estado != null && !estado.isBlank() && !estado.equalsIgnoreCase("ALL");
+      String uri = hasEstado ? baseUrl + "/revisiones?estado={estado}" : baseUrl + "/revisiones";
+      List<PedidoRevisionResponse> response = hasEstado
+          ? restClient.get()
+              .uri(uri, estado.trim())
+              .accept(MediaType.APPLICATION_JSON)
+              .retrieve()
+              .body(new ParameterizedTypeReference<List<PedidoRevisionResponse>>() { })
+          : restClient.get()
+              .uri(uri)
+              .accept(MediaType.APPLICATION_JSON)
+              .retrieve()
+              .body(new ParameterizedTypeReference<List<PedidoRevisionResponse>>() { });
+      return response == null ? List.of() : response;
+    } catch (RestClientResponseException | ResourceAccessException e) {
+      throw noDisponible(e);
+    }
+  }
+
+  @Override
+  public EstadisticasRevisionesResponse obtenerEstadisticasRevisiones() {
+    try {
+      EstadisticasRevisionesResponse response = restClient.get()
+          .uri(baseUrl + "/estadisticas/revisiones")
+          .accept(MediaType.APPLICATION_JSON)
+          .retrieve()
+          .body(EstadisticasRevisionesResponse.class);
+      if (response == null) {
+        throw new PedidoReporteNoDisponibleException("El servicio de reportes devolvió una respuesta vacía", null);
+      }
+      return response;
     } catch (RestClientResponseException | ResourceAccessException e) {
       throw noDisponible(e);
     }

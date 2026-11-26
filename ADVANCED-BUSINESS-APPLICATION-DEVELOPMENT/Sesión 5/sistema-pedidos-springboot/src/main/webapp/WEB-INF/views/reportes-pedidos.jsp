@@ -30,6 +30,12 @@
                 Volver a pedidos
             </a>
 
+            <c:url var="supervisionUrl" value="/supervision/pedidos"/>
+            <a href="${supervisionUrl}" class="boton-link boton-link-primario" style="background: #184c78;">
+                <span aria-hidden="true">✓</span>
+                Supervisión
+            </a>
+
             <c:url var="logoutUrl" value="/logout"/>
             <form method="post" action="${logoutUrl}">
                 <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">

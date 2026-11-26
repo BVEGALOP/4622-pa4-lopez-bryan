@@ -14,9 +14,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
-/**
- * Configuración de seguridad de la aplicación.
- */
 @Configuration
 public class SecurityConfig {
 
@@ -26,13 +23,17 @@ public class SecurityConfig {
             .requestMatchers("/assets/**").permitAll()
             .requestMatchers("/h2-console/**").denyAll()
             .requestMatchers(HttpMethod.POST, "/pedidos")
-              .hasAnyRole("OPERADOR")
+              .hasRole("OPERADOR")
             .requestMatchers(HttpMethod.GET, "/api/v1/pedidos", "/api/v1/pedidos/**")
               .hasAnyRole("OPERADOR", "CONSULTA")
             .requestMatchers(HttpMethod.GET, "/pedidos")
               .hasAnyRole("OPERADOR", "CONSULTA")
-            .requestMatchers(HttpMethod.GET, "/reportes/pedido", "/reportes/pedido/**")
+            .requestMatchers(HttpMethod.GET, "/reportes/pedidos", "/reportes/pedidos/**")
               .hasAnyRole("OPERADOR", "CONSULTA")
+            .requestMatchers(HttpMethod.GET, "/supervision/pedidos", "/supervision/pedidos/**")
+              .hasAnyRole("OPERADOR", "CONSULTA")
+            .requestMatchers(HttpMethod.POST, "/supervision/pedidos/**")
+              .hasRole("OPERADOR")
             .anyRequest().authenticated()
         )
         .formLogin(Customizer.withDefaults())
@@ -64,5 +65,4 @@ public class SecurityConfig {
 
     return new InMemoryUserDetailsManager(operador, consulta);
   }
-
 }

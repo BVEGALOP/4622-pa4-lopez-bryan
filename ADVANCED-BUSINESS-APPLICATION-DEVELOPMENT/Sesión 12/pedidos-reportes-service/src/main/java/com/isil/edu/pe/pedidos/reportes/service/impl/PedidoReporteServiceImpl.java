@@ -4,22 +4,21 @@ import com.isil.edu.pe.pedidos.reportes.exception.PedidoNoEncontradoException;
 import com.isil.edu.pe.pedidos.reportes.repository.PedidoReporteJdbcRepository;
 import com.isil.edu.pe.pedidos.reportes.repository.projection.ResumenPedidosProjection;
 import com.isil.edu.pe.pedidos.reportes.service.PedidoReporteService;
+import com.isil.edu.pe.pedidos.reportes.service.domain.EstadisticasRevisiones;
 import com.isil.edu.pe.pedidos.reportes.service.domain.Pedido;
+import com.isil.edu.pe.pedidos.reportes.service.domain.PedidoRevision;
 import com.isil.edu.pe.pedidos.reportes.service.domain.ProductoVendido;
 import com.isil.edu.pe.pedidos.reportes.service.domain.ResumenPedidos;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
-/**
- * Implementación del servicio de reporte de pedidos.
- */
 @Service
 public class PedidoReporteServiceImpl implements PedidoReporteService {
 
   private final PedidoReporteJdbcRepository jdbcRepository;
 
   public PedidoReporteServiceImpl(PedidoReporteJdbcRepository jdbcRepository) {
-      this.jdbcRepository = jdbcRepository;
+    this.jdbcRepository = jdbcRepository;
   }
 
   @Override
@@ -44,7 +43,6 @@ public class PedidoReporteServiceImpl implements PedidoReporteService {
     if (cliente == null || cliente.isBlank()) {
       return List.of();
     }
-
     return jdbcRepository.buscarPorCliente(cliente);
   }
 
@@ -52,15 +50,23 @@ public class PedidoReporteServiceImpl implements PedidoReporteService {
   public List<ProductoVendido> listarProductosMasVendidos() {
     return jdbcRepository.listarProductosMasVendidos()
         .stream()
-        .map(item ->
-            new ProductoVendido(
-                item.productoCodigo(),
-                item.productoNombre(),
-                item.totalPedidos(),
-                item.totalUnidades(),
-                item.importeAcumulado()
-            )
-        )
+        .map(item -> new ProductoVendido(
+            item.productoCodigo(),
+            item.productoNombre(),
+            item.totalPedidos(),
+            item.totalUnidades(),
+            item.importeAcumulado()
+        ))
         .toList();
+  }
+
+  @Override
+  public List<PedidoRevision> listarRevisiones(String estado) {
+    return jdbcRepository.listarRevisiones(estado);
+  }
+
+  @Override
+  public EstadisticasRevisiones obtenerEstadisticasRevisiones() {
+    return jdbcRepository.obtenerEstadisticasRevisiones();
   }
 }
